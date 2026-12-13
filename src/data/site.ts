@@ -14,8 +14,7 @@ export const site = {
   /** Optional. Leave null to offer LinkedIn only (Ben's choice, 13 Dec 2026). */
   publicEmail: null as string | null,
   withdrawal: {
-    // "visting" is the live wording. Correct it once Ben signs off the copy.
-    greeting: 'Thanks for visting!',
+    greeting: 'Thanks for visiting!',
     message: "I've unpublished this page now. Let me know if you're interested in seeing it again.",
     linkLabel: 'Visit my portfolio home page.',
     signOff: 'Ben.',
