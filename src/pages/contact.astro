@@ -1,0 +1,24 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { site } from '../data/site'
+const email = site.publicEmail
+---
+<SiteLayout title={site.homeTitle} description={`Get in touch with ${site.name}, ${site.role.toLowerCase()}.`} path="/contact" bare>
+  <div class="contact">
+    <p class="name"><a href="/">{site.name}</a></p>
+    <p class="role">{site.role}</p>
+    <h1 class="title">{site.contactLabel}</h1>
+    <p class="email"><a href={site.linkedin} rel="me noopener">{site.contactCta}</a></p>
+    {email && <p class="email"><a href={`mailto:${email}`}>{email}</a></p>}
+    <p><a class="home" href="/">Back to the portfolio</a></p>
+  </div>
+</SiteLayout>
+
+<style>
+  .contact { padding: var(--page-top) var(--page-edge) 0; display: grid; gap: 0; justify-items: start; }
+  .name a { color: var(--ink); }
+  .title { margin-top: 80px; }
+  .email { margin-top: 12px; font: var(--callout-type); color: var(--ink); }
+  .email a { color: var(--ink); text-decoration: underline; }
+  .home { display: inline-block; margin-top: 24px; font-weight: 700; }
+</style>

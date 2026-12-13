@@ -1,0 +1,25 @@
+---
+// Gallery rows below the story. One image fills its row. A pair sits side by side from 1200 px and stacks left first below.
+import { Image } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
+
+interface Props { rows: { file: ImageMetadata; alt: string }[][] }
+const { rows } = Astro.props
+---
+<section class="gallery" aria-label="Gallery">
+  {rows.map(row => (
+    <div class:list={['row', { pair: row.length === 2 }]}>
+      {row.map(img => (
+        <Image src={img.file} alt={img.alt} widths={[640, 1120, 1600, 2240]}
+          sizes={row.length === 2 ? '(min-width: 1200px) 555px, 100vw' : '(min-width: 1200px) 1120px, 100vw'}
+          loading="lazy" />
+      ))}
+    </div>
+  ))}
+</section>
+
+<style>
+  .gallery { display: grid; gap: var(--gallery-gap); margin-top: var(--gallery-top); }
+  .row.pair { display: grid; grid-template-columns: var(--pair-columns); gap: var(--gallery-gap); align-items: center; }
+  img { width: 100%; height: auto; border-radius: var(--media-radius); }
+</style>

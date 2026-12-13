@@ -1,0 +1,57 @@
+---
+// Page shell: language, metadata, skip link, one main region and the shared footer.
+import '@fontsource/bitter/latin-300.css'
+import '@fontsource/bitter/latin-400.css'
+import '../styles/theme.css'
+import '../styles/base.css'
+import Footer from '../components/Footer.astro'
+
+interface Props {
+  title: string
+  description: string
+  /** Path such as / or /honeywell. Builds the canonical URL. */
+  path: string
+  /** Approved social image, already processed. Omit to share without an image. */
+  socialImage?: string | undefined
+  /** Keep the page out of search (withdrawal notice, 404). */
+  noindex?: boolean
+  /** Leave out the shared footer. */
+  bare?: boolean
+  /** Leave out the canonical link (404). */
+  canonical?: boolean
+  bodyClass?: string
+}
+const { title, description, path, socialImage, noindex = false, bare = false, canonical: withCanonical = true } = Astro.props
+const canonical = new URL(path, Astro.site).href.replace(/\/$/, path === '/' ? '/' : '')
+const image = socialImage ? new URL(socialImage, Astro.site).href : undefined
+---
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {withCanonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.jpg" type="image/jpeg" />
+    <meta name="robots" content={noindex ? 'noindex' : 'max-image-preview:large'} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+  </head>
+  <body class:list={[Astro.props.bodyClass]}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot name="header" />
+    <main id="main">
+      <slot />
+    </main>
+    {!bare && (
+      <Footer>
+        <slot name="related" slot="related" />
+      </Footer>
+    )}
+  </body>
+</html>

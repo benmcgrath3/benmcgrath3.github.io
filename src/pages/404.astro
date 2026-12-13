@@ -1,0 +1,17 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { site } from '../data/site'
+---
+<SiteLayout title={site.pageTitleSuffix} description={site.description} path="/404" noindex bare canonical={false} bodyClass="white">
+  <div class="missing">
+    <h1>{site.error.title}</h1>
+    <p><a href="/">{site.error.homeLabel}</a></p>
+  </div>
+</SiteLayout>
+
+<style>
+  :global(body.white) { background: #fff; }
+  .missing { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; text-align: center; gap: 8px; padding: 20px; }
+  h1 { font: 400 clamp(4rem, 20vw, 6.25rem)/1.1 var(--display-face); color: var(--ink); }
+  a { font: 400 clamp(3rem, 16vw, 5rem)/1.1 var(--display-face); color: var(--ink); }
+</style>

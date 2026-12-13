@@ -1,0 +1,25 @@
+# Copy to the root of the site checkout as .gitignore before any content is added.
+drafts/
+masters/
+private/
+preview/
+prepared/
+reference/
+brief/
+*.psd
+*.ai
+*.indd
+*.sketch
+*.zip
+*.mov
+*.key
+.env*
+.DS_Store
+dist/
+.astro/
+node_modules/
+playwright-report/
+test-results/
+.local-review/
+CLAUDE.local.md
+.claude/settings.local.json

@@ -1,0 +1,92 @@
+/* Shared design values. See the live reference for exact placement and exceptions.
+   Component styles consume these variables. Keep the breakpoint rules together here. */
+:root {
+  --paper: #f5f5f0;
+  --ink: #000;
+  --body-colour: #474747;
+  --caption: #fff;
+  --focus: #08574c; /* New keyboard state. Use a second white outline over photos. */
+  --scrim: linear-gradient(180deg, rgb(0 0 0 / 0) 72%, rgb(0 0 0 / .5) 100%);
+  --display-face: 'Bitter', Georgia, serif;
+  --body-face: Arial, Helvetica, sans-serif;
+  --notice-face: 'Inter', Arial, sans-serif;
+  --name-type: 400 2.5rem/1.1 var(--display-face);
+  --name-tracking: -.0625rem;
+  --title-type: 400 2rem/1.4 var(--display-face);
+  --section-type: 300 1.625rem/1.4 var(--display-face);
+  --callout-type: 300 1.125rem/1.4 var(--display-face);
+  --body-type: 400 .875rem/1.5 var(--body-face);
+  --caption-type: 400 1rem/1.4 var(--body-face);
+  --notice-type: 400 1rem/1.2 var(--notice-face);
+  --paragraph-gap: 12px;
+  --page-edge: 20px;
+  --intro-width: 651px;
+  --intro-top: 42px;
+  --intro-bottom: 40px;
+  --grid-columns: 1;
+  --grid-edge: 4px;
+  --grid-gap: 4px;
+  --card-height: 50vh;
+  --caption-inset: 16px;
+  --media-radius: 4px;
+  --project-width: 1120px;
+  --project-padding: 12px;
+  --story-width: 860px;
+  --story-inset: 8px;
+  --section-gap: 40px;
+  --banner-height: 450px;
+  --tag-gap: 20px;
+  --gallery-columns: 1;
+  --gallery-gap: 10px;
+  --gallery-top: 80px;
+  --related-size: 30px;
+  --swap-time: 400ms;
+  --lift-time: 450ms;
+  --lift: -2px;
+  --lift-shadow: 0 2px 4px rgb(0 0 0 / .25);
+  --ease: cubic-bezier(.44, 0, .56, 1);
+  --lift-ease: cubic-bezier(.25, 1.1, .5, 1); /* Match the Framer spring visually. */
+}
+@media (min-width: 810px) {
+  :root { --grid-edge: 20px; --card-height: 60vh; }
+}
+@media (min-width: 1200px) {
+  :root {
+    --intro-bottom: 80px;
+    --grid-columns: 2;
+    --gallery-columns: 2;
+    --section-gap: 80px;
+    --project-padding: 0px;
+    --banner-height: 600px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --swap-time: 0ms; --lift-time: 0ms; --lift: 0px; }
+}
+
+/* Layout switches that CSS variables alone cannot express. Keep every breakpoint in this file. */
+:root {
+  --header-columns: 1fr;
+  --title-direction: column;
+  --title-align: flex-start;
+  --title-gap: 24px;
+  --pair-columns: 1fr;
+  --footer-columns: 1fr;
+  --related-columns: 1fr;
+  --footer-padding: 50px 20px;
+  --page-top: 20px;
+}
+@media (min-width: 810px) {
+  :root { --related-columns: 1fr 1fr; }
+}
+@media (min-width: 1200px) {
+  :root {
+    --header-columns: 1fr 1fr;
+    --title-direction: row;
+    --title-align: center;
+    --title-gap: 20px;
+    --pair-columns: 1fr 1fr;
+    --footer-columns: 1fr 1fr;
+    --footer-padding: 80px 40px;
+  }
+}

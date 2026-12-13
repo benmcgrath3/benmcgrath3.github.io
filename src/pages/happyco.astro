@@ -1,0 +1,47 @@
+---
+// Withdrawal notice. Served with noindex, left out of the sitemap, no withdrawn artwork.
+import '@fontsource/inter/latin-400.css'
+import '@fontsource/inter/latin-700.css'
+import { getImage } from 'astro:assets'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { site } from '../data/site'
+import gradient from '../assets/withdrawal-gradient.png'
+const still = await getImage({ src: gradient, width: 1600, format: 'webp' })
+const w = site.withdrawal
+---
+<SiteLayout title={site.pageTitleSuffix} description={site.description} path="/happyco" noindex bare bodyClass="dark">
+  <div class="notice" style={`--still:url(${still.src})`}>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="words">
+      <h1>{w.greeting}</h1>
+      <p>{w.message}</p>
+      <p><a href="/">{w.linkLabel}</a></p>
+      <p>{w.signOff}</p>
+    </div>
+  </div>
+</SiteLayout>
+
+<style>
+  :global(body.dark) { background: #000; }
+  .notice { position: relative; min-height: 100vh; min-height: 100dvh; background: #000; color: #fff; overflow: hidden; display: grid; align-content: center; }
+  .glow {
+    position: absolute; inset: -20%; opacity: 0;
+    background: radial-gradient(40% 50% at 30% 40%, #635bff 0%, transparent 70%),
+      radial-gradient(35% 45% at 70% 60%, #00c389 0%, transparent 70%),
+      radial-gradient(30% 40% at 55% 30%, #22d3ee 0%, transparent 70%), #1a2228;
+    filter: blur(40px);
+    animation: appear 2s cubic-bezier(.25, 1.1, .5, 1) 1.5s forwards, drift 24s ease-in-out 1.5s infinite alternate;
+  }
+  .glow::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, #000 85%); }
+  @keyframes appear { to { opacity: .7; } }
+  @keyframes drift { from { transform: translate3d(-4%, -2%, 0) rotate(0deg); } to { transform: translate3d(4%, 3%, 0) rotate(8deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .glow { animation: none; opacity: .7; filter: none; background: var(--still) center / cover no-repeat; inset: 0; }
+  }
+  .words { position: relative; padding: 64px; max-width: 1260px; display: grid; gap: 19px; font: var(--notice-type); }
+  h1 { font: inherit; }
+  a { color: #fff; font-weight: 700; text-decoration: none; }
+  a:hover { color: #ccc; }
+  a:focus-visible { text-decoration: underline; outline-color: #fff; }
+  @media (max-width: 809px) { .words { padding: 32px 20px; } }
+</style>

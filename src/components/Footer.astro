@@ -1,0 +1,22 @@
+---
+// Shared footer: name (home link), role and LinkedIn. Project pages add RelatedWork in the related slot.
+import { site } from '../data/site'
+const hasRelated = Astro.slots.has('related')
+---
+<footer class:list={['site-footer', { 'has-related': hasRelated }]}>
+  <div class="identity">
+    <div>
+      <p class="name"><a href="/">{site.name}</a></p>
+      <p class="role">{site.role}</p>
+    </div>
+    <p class="title linkedin"><a href={site.linkedin} rel="me noopener">LinkedIn</a></p>
+  </div>
+  {hasRelated && <slot name="related" />}
+</footer>
+
+<style>
+  .site-footer { padding: var(--footer-padding); display: grid; gap: 40px; }
+  .has-related { grid-template-columns: var(--footer-columns); }
+  .identity { display: flex; flex-direction: column; gap: 24px; justify-content: space-between; }
+  .linkedin a { color: var(--ink); }
+</style>

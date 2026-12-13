@@ -1,0 +1,7 @@
+#!/bin/sh
+# Pushing publishes. This refuses unless the release check passes and Ben has said yes for this push.
+if [ "$BEN_APPROVED_PUSH" != "yes" ]; then
+  echo "Push blocked. Pushing can publish the site. Run with BEN_APPROVED_PUSH=yes only after Ben approves this release."
+  exit 1
+fi
+npm run --silent release:check || exit 1

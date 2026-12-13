@@ -1,0 +1,45 @@
+---
+import { render } from 'astro:content'
+import { getImage } from 'astro:assets'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import ProjectHero from '../components/ProjectHero.astro'
+import Gallery from '../components/Gallery.astro'
+import Film from '../components/Film.astro'
+import RelatedWork from '../components/RelatedWork.astro'
+import { site } from '../data/site'
+import { sortedProjects, type Project } from '../lib/projects'
+import { homeCards } from '../lib/cards'
+
+export async function getStaticPaths() {
+  return (await sortedProjects()).map(project => ({ params: { slug: project.id }, props: { project } }))
+}
+
+const { project } = Astro.props as { project: Project }
+const { Content } = await render(project)
+const cards = await homeCards()
+const social = await getImage({ src: project.data.hero.file, width: 1200, height: 630, fit: 'cover', format: 'jpg' })
+---
+<SiteLayout title={`${project.data.title} - ${site.pageTitleSuffix}`} description={project.data.summary}
+  path={`/${project.id}`} socialImage={social.src}>
+  <p slot="header" class="name site-name"><a href="/">{site.name}</a></p>
+  <article class="project">
+    <ProjectHero title={project.data.title} tags={project.data.tags} hero={project.data.hero} focus={project.data.focus} />
+    <div class="story">
+      <Content components={{ Film }} />
+    </div>
+    <Gallery rows={project.data.gallery} />
+  </article>
+  <RelatedWork slot="related" cards={cards} current={project.id} />
+</SiteLayout>
+
+<style>
+  .site-name { padding: var(--page-top) var(--page-edge) 0; }
+  .site-name a { color: var(--ink); }
+  .project { max-width: calc(var(--project-width) + 2 * var(--project-padding)); margin: 0 auto; padding: var(--section-gap) var(--project-padding) var(--section-gap); }
+  .story { max-width: var(--story-width); margin: var(--section-gap) auto 0; padding: 0 var(--story-inset); display: grid; gap: var(--paragraph-gap); }
+  .story :global(h2) { font: var(--section-type); color: var(--ink); margin-top: 28px; }
+  .story :global(h3) { font: var(--callout-type); color: var(--ink); margin-top: 16px; }
+  .story :global(a) { color: var(--ink); font-weight: 700; }
+  .story :global(img) { width: 100%; height: auto; border-radius: var(--media-radius); }
+  .story :global(ul), .story :global(ol) { padding-left: 1.25em; display: grid; gap: 4px; }
+</style>

@@ -1,0 +1,117 @@
+---
+// A film inside a story. Use exactly one of `local` (an MP4 in public/films with a matching .jpg poster)
+// or `youtube` (a video ID). YouTube is never contacted until the visitor presses play.
+interface Props {
+  title: string
+  local?: string
+  youtube?: string
+  /** Local: muted loop that plays while on screen. YouTube: loops (muted) once the visitor presses play. */
+  loop?: boolean
+  /** Frame shape, for example "16 / 9" or "4 / 5". */
+  ratio?: string
+}
+const { title, local, youtube, loop = false, ratio = '16 / 9' } = Astro.props
+if (!!local === !!youtube) throw new Error(`Film "${title}" needs exactly one of local or youtube.`)
+if (local && !/^\/films\/[a-z0-9-]+\.mp4$/.test(local)) throw new Error(`Film "${title}": local must look like /films/name.mp4`)
+if (youtube && !/^[\w-]{11}$/.test(youtube)) throw new Error(`Film "${title}": youtube must be an 11-character video ID`)
+const poster = local?.replace(/\.mp4$/, '.jpg')
+const watch = youtube ? `https://www.youtube.com/watch?v=${youtube}` : undefined
+---
+{local ? (
+  <figure class="film" data-film-local data-loop={loop ? '' : undefined} style={`--ratio:${ratio}`}>
+    <video src={local} poster={poster} muted={loop} loop={loop} playsinline preload="none" controls
+      aria-label={title}></video>
+    <button type="button" class="film-toggle" hidden aria-label={`Play ${title}`} data-label={title}>
+      <span class="icon" aria-hidden="true"></span>
+    </button>
+    <figcaption class="visually-hidden">{title}</figcaption>
+  </figure>
+) : (
+  <figure class="film" style={`--ratio:${ratio}`}>
+    <a class="yt" href={watch} data-youtube={youtube} data-title={title} data-loop={loop ? '' : undefined} aria-label={`Play ${title}`}>
+      <span class="yt-title" aria-hidden="true">{title}</span>
+      <svg class="yt-play" viewBox="0 0 68 48" width="68" height="48" aria-hidden="true">
+        <path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 12.9.1 24 .1 24s0 11.1 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35.1 67.9 24 67.9 24s0-11.1-1.4-16.3z" />
+        <path d="M45 24 27 14v20" fill="#fff" />
+      </svg>
+    </a>
+    <figcaption class="film-link"><a href={watch} rel="noopener">Watch {title} on YouTube</a></figcaption>
+  </figure>
+)}
+
+<script>
+  // Local loops: swap native controls for one pause button, play only while on screen,
+  // and never start automatically when the visitor prefers reduced motion.
+  const still = matchMedia('(prefers-reduced-motion: reduce)')
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-film-local]')) {
+    const video = fig.querySelector('video')!
+    const button = fig.querySelector<HTMLButtonElement>('.film-toggle')!
+    const label = button.dataset.label ?? 'film'
+    const isLoop = fig.hasAttribute('data-loop')
+    if (!isLoop) continue // ordinary films keep the browser's own controls
+    video.controls = false
+    button.hidden = false
+    let chosenPause = still.matches
+    const sync = () => {
+      const playing = !video.paused
+      button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${label}`)
+      button.dataset.state = playing ? 'playing' : 'paused'
+    }
+    video.addEventListener('play', sync)
+    video.addEventListener('pause', sync)
+    button.addEventListener('click', () => {
+      if (video.paused) { chosenPause = false; video.play().catch(() => {}) }
+      else { chosenPause = true; video.pause() }
+    })
+    new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting && !chosenPause) video.play().catch(sync)
+      else if (!entry?.isIntersecting) video.pause()
+    }, { threshold: 0.25 }).observe(video)
+    sync()
+  }
+
+  // YouTube: the link works without JavaScript. With it, swap in the player only when pressed.
+  // Draft previews never load third-party players.
+  const noEmbeds = import.meta.env.PUBLIC_DRAFT_PREVIEW === '1'
+  for (const link of noEmbeds ? [] : document.querySelectorAll<HTMLAnchorElement>('a[data-youtube]')) {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+      event.preventDefault()
+      const frame = document.createElement('iframe')
+      const id = link.dataset.youtube ?? ''
+      const loopParams = link.hasAttribute('data-loop') ? `&mute=1&loop=1&playlist=${id}` : ''
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&iv_load_policy=3${loopParams}`
+      frame.title = link.dataset.title ?? 'Film'
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
+      frame.allowFullscreen = true
+      frame.className = 'yt-frame'
+      link.replaceWith(frame)
+      frame.focus()
+    })
+  }
+</script>
+
+<style>
+  .film { position: relative; margin: 12px auto; width: 100%; max-width: calc(85vh * var(--ratio)); }
+  video, .yt, :global(.yt-frame) { display: block; width: 100%; aspect-ratio: var(--ratio); height: auto; border: 0; border-radius: var(--media-radius); background: #111; object-fit: cover; }
+  .film-toggle {
+    position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: rgb(0 0 0 / .55); color: #fff; cursor: pointer; display: grid; place-items: center;
+  }
+  .film-toggle:hover { background: rgb(0 0 0 / .75); }
+  .film-toggle:focus-visible { outline: 2px solid #fff; box-shadow: 0 0 0 4px var(--focus); }
+  .icon { width: 14px; height: 14px; }
+  .film-toggle[data-state='playing'] .icon { border-left: 4px solid currentColor; border-right: 4px solid currentColor; width: 12px; }
+  .film-toggle[data-state='paused'] .icon, .film-toggle:not([data-state]) .icon {
+    width: 0; height: 0; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; margin-left: 3px;
+  }
+  .yt { position: relative; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(120% 120% at 30% 20%, #2b2f33 0%, #0d0f10 70%); color: #fff; text-decoration: none; }
+  .yt:hover { text-decoration: none; }
+  .yt-title { position: absolute; left: 20px; top: 16px; right: 20px; font: var(--callout-type); color: #fff; }
+  .yt-play path:first-child { fill: #212121; fill-opacity: .8; transition: fill 100ms cubic-bezier(.4,0,1,1), fill-opacity 100ms cubic-bezier(.4,0,1,1); }
+  .yt:hover .yt-play path:first-child, .yt:focus-visible .yt-play path:first-child { fill: #f00; fill-opacity: 1; }
+  .yt:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .film-link { margin-top: 8px; }
+  .film-link a { font: var(--body-type); color: var(--body-colour); text-decoration: underline; }
+</style>

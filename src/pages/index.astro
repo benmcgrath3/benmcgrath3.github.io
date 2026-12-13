@@ -1,0 +1,31 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro'
+import ProjectCard from '../components/ProjectCard.astro'
+import { site } from '../data/site'
+import { homeCards } from '../lib/cards'
+
+const cards = await homeCards()
+---
+<SiteLayout title={site.homeTitle} description={site.description} path="/">
+  <div class="home-head">
+    <div>
+      <h1 class="name">{site.name}</h1>
+      <p class="role">{site.role}</p>
+    </div>
+    <div class="intro">
+      <p>{site.positioning}</p>
+      <p>{site.intro}</p>
+      <p><a href={site.linkedin} rel="me noopener"><strong>{site.contactCta}</strong></a></p>
+    </div>
+  </div>
+  <section class="grid" aria-label="Projects">
+    {cards.map((card, i) => <ProjectCard card={card} eager={i < 2} />)}
+  </section>
+</SiteLayout>
+
+<style>
+  .home-head { display: grid; grid-template-columns: var(--header-columns); gap: 10px; padding: var(--page-top) var(--page-edge) 0; margin-bottom: var(--intro-bottom); }
+  .intro { max-width: var(--intro-width); padding-top: var(--intro-top); display: grid; gap: var(--paragraph-gap); }
+  .intro strong { color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(var(--grid-columns), 1fr); gap: var(--grid-gap); padding: 0 var(--grid-edge); }
+</style>
